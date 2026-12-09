@@ -36,4 +36,6 @@ export {
 	type UnitInput,
 	UseCase,
 	type UseCaseDeclaration,
+	type UseCaseDescription,
+	type UseCaseEffect,
 } from "./use-case/use-case.ts";

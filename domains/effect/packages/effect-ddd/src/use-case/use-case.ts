@@ -12,6 +12,22 @@ import { makeUseCaseConstructor } from "./make-use-case.ts";
 export type UnitInput = Schema.Struct<Schema.Struct.Fields>;
 
 /**
+ * What running a use case does to the world. `read` changes nothing,
+ * `write` changes something that can be changed back, `destructive`
+ * deletes, spends or publishes. A caller acting for a person (an
+ * assistant, an MCP client) asks before anything but a `read`.
+ */
+export type UseCaseEffect = "read" | "write" | "destructive";
+
+/** What a use case says of itself to a caller that was not written for it. */
+export interface UseCaseDescription {
+	/** One sentence: what it does, for whoever picks it from a list. */
+	readonly description?: string;
+	/** Left out, a caller has to assume `write`. */
+	readonly effect?: UseCaseEffect;
+}
+
+/**
  * One piece of behaviour the application offers, declared in one place: its
  * name, what it takes, who may call it, and what it does.
  *
@@ -26,7 +42,7 @@ export interface UseCase<
 	E,
 	R,
 	Denied extends AccessDeniedError = AccessDeniedError,
-> {
+> extends UseCaseDescription {
 	readonly name: Name;
 	readonly Input: I;
 	readonly gate: Gate<I["Type"], Denied>;
@@ -63,7 +79,7 @@ export interface UseCaseDeclaration<
 	E,
 	R,
 	Denied extends AccessDeniedError,
-> {
+> extends UseCaseDescription {
 	readonly name: Name;
 	readonly input: I;
 	readonly gate: Gate<I["Type"], Denied>;

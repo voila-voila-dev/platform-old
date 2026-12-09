@@ -56,6 +56,12 @@ export function makeUseCaseConstructor(
 			Input: declaration.input,
 			gate: declaration.gate,
 			execute,
+			...(declaration.description === undefined
+				? {}
+				: { description: declaration.description }),
+			...(declaration.effect === undefined
+				? {}
+				: { effect: declaration.effect }),
 		};
 	}
 

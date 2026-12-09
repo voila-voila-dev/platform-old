@@ -70,6 +70,21 @@ describe("UseCase.make", () => {
 		expect(greet.Input).toBe(Input);
 	});
 
+	it("carries what it says of itself, and nothing when it says nothing", () => {
+		const described = UseCase.make({
+			name: "greetings.read-greeting",
+			description: "Reads the greeting back.",
+			effect: "read",
+			input: Input,
+			gate: Gate.anyone<typeof Input.Type>(),
+			execute: ({ payload }) => Effect.succeed(payload.greeting),
+		});
+		expect(described.description).toBe("Reads the greeting back.");
+		expect(described.effect).toBe("read");
+		expect("description" in greet).toBe(false);
+		expect("effect" in greet).toBe(false);
+	});
+
 	it("runs the body behind the gate", () => {
 		const allowed = run(true);
 		expect(Exit.isSuccess(allowed) && allowed.value).toBe("hello!");
